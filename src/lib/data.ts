@@ -71,6 +71,15 @@ let items: CoffeeItem[] = [
     origin: 'Tutorial',
     image: PlaceHolderImages.find(img => img.id === 'barista-1')?.imageUrl || '',
     category: 'barista-learning',
+    brewingSteps: [
+      'Siapkan espresso shot di cangkir.',
+      'Tuang susu dingin ke dalam milk jug, sekitar sepertiga penuh.',
+      'Steam susu hingga mencapai suhu 65-70°C dan tekstur microfoam yang halus.',
+      'Goyangkan milk jug untuk mencampur busa dan menghilangkan gelembung besar.',
+      'Miringkan cangkir, mulai tuang susu dari ketinggian untuk mencampur dengan espresso.',
+      'Dekatkan jug ke permukaan saat cangkir hampir penuh, lalu mulai buat pola (misal: hati).',
+      'Selesaikan pola dan tegakkan cangkir.'
+    ]
   },
   {
     id: '7',

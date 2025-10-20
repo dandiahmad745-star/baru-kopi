@@ -48,7 +48,7 @@ export function CategoryClientPage({ category }: { category: string }) {
       );
     }
     
-    if (selectedItem.category === 'brewing-recipes') {
+    if (selectedItem.category === 'brewing-recipes' || selectedItem.category === 'barista-learning') {
         return (
             <RecipeDetailModal
                 isOpen={isModalOpen}
@@ -65,7 +65,7 @@ export function CategoryClientPage({ category }: { category: string }) {
   };
 
   const onItemClick = (item: CoffeeItem) => {
-    if (item.category === 'coffee-beans' || item.category === 'brewing-recipes') {
+    if (item.category === 'coffee-beans' || item.category === 'brewing-recipes' || item.category === 'barista-learning') {
         handleItemClick(item);
     }
     // For other categories, clicking does nothing for now.
