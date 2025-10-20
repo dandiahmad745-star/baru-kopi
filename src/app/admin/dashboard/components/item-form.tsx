@@ -24,11 +24,17 @@ import {
 import { addItemAction, updateItemAction } from '../../actions';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Files } from 'lucide-react';
 import type { CoffeeItem } from '@/lib/types';
 import { categories } from '@/lib/types';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const flavorProfileSchema = z.object({
   acidity: z.number().min(0).max(5),
@@ -44,7 +50,32 @@ const formSchema = z.object({
   image: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
   category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management', 'bahan-pelengkap']),
   flavorProfile: flavorProfileSchema.optional(),
+  tastingNotes: z.array(z.string()).optional(),
+  altitude: z.string().optional(),
+  process: z.string().optional(),
+  tools: z.array(z.string()).optional(),
+  coffeeDose: z.string().optional(),
+  waterRatio: z.string().optional(),
+  waterTemp: z.string().optional(),
+  brewingSteps: z.array(z.string()).optional(),
 });
+
+const jsonTemplate = {
+  name: "Nama Kopi (Contoh)",
+  description: "Deskripsi singkat tentang kopi ini, minimal 10 karakter.",
+  origin: "Asal Kopi (misal: Aceh)",
+  image: "https://url-gambar-anda.com/gambar.jpg",
+  category: "coffee-beans",
+  tastingNotes: ["Fruity", "Floral"],
+  altitude: "1200-1500 mdpl",
+  process: "Natural",
+  flavorProfile: { acidity: 4, sweetness: 3, body: 3, bitterness: 2 },
+  tools: ["V60 Dripper", "Grinder"],
+  coffeeDose: "15 gram",
+  waterRatio: "1:15",
+  waterTemp: "92°C",
+  brewingSteps: ["Langkah 1:...", "Langkah 2:..."]
+};
 
 type ItemFormProps = {
   item: CoffeeItem | null;
@@ -55,6 +86,7 @@ type ItemFormProps = {
 export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [jsonInput, setJsonInput] = useState('');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -65,6 +97,14 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
       image: item?.image || '',
       category: item?.category || 'coffee-beans',
       flavorProfile: item?.flavorProfile || { acidity: 3, sweetness: 3, body: 3, bitterness: 2 },
+      tastingNotes: item?.tastingNotes || [],
+      altitude: item?.altitude || '',
+      process: item?.process || '',
+      tools: item?.tools || [],
+      coffeeDose: item?.coffeeDose || '',
+      waterRatio: item?.waterRatio || '',
+      waterTemp: item?.waterTemp || '',
+      brewingSteps: item?.brewingSteps || [],
     },
   });
 
@@ -77,9 +117,22 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     
     const payload = item ? { id: item.id, ...values } : values;
     
+    // Clean up fields not relevant to the category
     if (payload.category !== 'coffee-beans') {
       delete payload.flavorProfile;
+      delete payload.altitude;
+      delete payload.process;
     }
+     if (payload.category !== 'brewing-recipes') {
+      delete payload.tools;
+      delete payload.coffeeDose;
+      delete payload.waterRatio;
+      delete payload.waterTemp;
+      delete payload.brewingSteps;
+    }
+     if (payload.category !== 'coffee-beans' && payload.category !== 'brewing-recipes') {
+        delete payload.tastingNotes;
+     }
 
     // @ts-ignore
     const result = await action(payload);
@@ -101,9 +154,64 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     }
   }
 
+  const handleApplyJson = () => {
+    try {
+      const parsedJson = JSON.parse(jsonInput);
+      for (const key in parsedJson) {
+        if (form.getValues(key as keyof z.infer<typeof formSchema>) !== undefined) {
+          // Handle specific types if needed, e.g. converting comma-separated strings to array
+          if ((key === 'tastingNotes' || key === 'tools' || key === 'brewingSteps') && typeof parsedJson[key] === 'string') {
+              form.setValue(key as any, (parsedJson[key] as string).split(',').map(s => s.trim()));
+          } else {
+              form.setValue(key as any, parsedJson[key]);
+          }
+        }
+      }
+      toast({
+        title: 'JSON Applied',
+        description: 'Form has been populated with data from JSON.',
+      });
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid JSON',
+        description: 'The provided JSON string is not valid.',
+      });
+    }
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 pr-1">
+
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="json-template">
+            <AccordionTrigger>
+                <div className="flex items-center gap-2 text-sm">
+                    <Files className="h-4 w-4" />
+                    <span>Gunakan Template JSON (Opsional)</span>
+                </div>
+            </AccordionTrigger>
+            <AccordionContent className="space-y-4 pt-2">
+              <Textarea
+                placeholder="Tempelkan data JSON di sini..."
+                value={jsonInput}
+                onChange={(e) => setJsonInput(e.target.value)}
+                className="min-h-[100px] font-mono text-xs"
+              />
+              <Button type="button" variant="secondary" size="sm" onClick={handleApplyJson}>Terapkan JSON</Button>
+               <div>
+                <p className="text-xs text-muted-foreground mb-2">Salin dan modifikasi format JSON di bawah ini:</p>
+                <pre className="p-2 bg-muted rounded-md text-xs overflow-x-auto">
+                  <code>{JSON.stringify(jsonTemplate, null, 2)}</code>
+                </pre>
+               </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+
+        <Separator />
+
         <FormField
           control={form.control}
           name="name"
@@ -169,9 +277,51 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
           )}
         />
 
+        {(watchCategory === 'coffee-beans' || watchCategory === 'brewing-recipes') && (
+            <FormField
+                control={form.control}
+                name="tastingNotes"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Tasting Notes (pisahkan dengan koma)</FormLabel>
+                    <FormControl><Input 
+                        {...field}
+                        value={Array.isArray(field.value) ? field.value.join(', ') : ''} 
+                        onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))}
+                    /></FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+        )}
+
+
         {watchCategory === 'coffee-beans' && (
           <div className="space-y-6 pt-4">
             <Separator />
+            <h4 className="text-md font-semibold leading-none">Coffee Bean Details</h4>
+            <FormField
+              control={form.control}
+              name="altitude"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Altitude</FormLabel>
+                  <FormControl><Input placeholder="e.g. 1200-1500 mdpl" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="process"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Process</FormLabel>
+                  <FormControl><Input placeholder="e.g. Natural, Washed" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <h4 className="text-md font-semibold leading-none">Flavor Profile</h4>
             <Controller
               name="flavorProfile.acidity"
@@ -224,6 +374,79 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
             <Separator />
           </div>
         )}
+
+        {watchCategory === 'brewing-recipes' && (
+          <div className="space-y-6 pt-4">
+            <Separator />
+            <h4 className="text-md font-semibold leading-none">Brewing Recipe Details</h4>
+             <FormField
+              control={form.control}
+              name="tools"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tools (pisahkan dengan koma)</FormLabel>
+                  <FormControl><Input 
+                    {...field}
+                    value={Array.isArray(field.value) ? field.value.join(', ') : ''} 
+                    onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))}
+                   /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="coffeeDose"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Coffee Dose</FormLabel>
+                  <FormControl><Input placeholder="e.g. 15 gram" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="waterRatio"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Water Ratio</FormLabel>
+                  <FormControl><Input placeholder="e.g. 1:15" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="waterTemp"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Water Temperature</FormLabel>
+                  <FormControl><Input placeholder="e.g. 92°C" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="brewingSteps"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Brewing Steps (1 langkah per baris)</FormLabel>
+                  <FormControl><Textarea 
+                    {...field}
+                    value={Array.isArray(field.value) ? field.value.join('\n') : ''} 
+                    onChange={(e) => field.onChange(e.target.value.split('\n'))}
+                    rows={5}
+                   /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Separator />
+          </div>
+        )}
+
 
         <div className="flex justify-end gap-2 mt-4">
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
