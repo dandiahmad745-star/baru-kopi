@@ -21,7 +21,7 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-[90vw] h-[90vh] flex flex-col p-0">
+      <DialogContent className="max-w-4xl w-[90vw] h-[90vh] flex flex-col p-0 rounded-lg">
          <DialogClose asChild className="md:hidden">
           <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-50 bg-black/50 hover:bg-black/75 text-white hover:text-white">
             <X className="w-5 h-5"/>
