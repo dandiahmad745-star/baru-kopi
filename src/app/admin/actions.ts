@@ -39,7 +39,7 @@ const itemSchema = z.object({
   description: z.string().min(10),
   origin: z.string().min(2),
   image: z.string().url().optional().or(z.literal('')),
-  category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management']),
+  category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management', 'bahan-pelengkap']),
   flavorProfile: flavorProfileSchema.optional(),
 });
 

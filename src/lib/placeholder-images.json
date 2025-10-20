@@ -27,7 +27,7 @@
     {
       "id": "tools-2",
       "description": "A vintage manual coffee grinder on a wooden table.",
-      "imageUrl": "https://images.unsplash.com/photo-1581446974083-41ed1a460587?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb2ZmZWUlMjBncmluZGVyfGVufDB8fHx8MTc2MDg4MTEwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1581446974083-41edb016ddc1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb2ZmZWUlMjBncmluZGVyfGVufDB8fHx8MTc2MDg4MTEwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "coffee grinder"
     },
     {
@@ -95,6 +95,18 @@
       "description": "A generic placeholder image for a coffee item.",
       "imageUrl": "https://images.unsplash.com/photo-1556745753-b2904692b3cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MXwxfHNlYXJjaHw4fHxjb2ZmZWV8ZW58MHx8fHwxNzYwODc0MTM5fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "coffee"
+    },
+    {
+      "id": "syrup-1",
+      "description": "A bottle of frappe base powder.",
+      "imageUrl": "https://images.unsplash.com/photo-1621263764928-553504a34237?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtaWxrJTIwcG93ZGVyfGVufDB8fHx8MTc2MDk0MzU4Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "milk powder"
+    },
+    {
+      "id": "syrup-2",
+      "description": "A bottle of caramel syrup with a pump.",
+      "imageUrl": "https://images.unsplash.com/photo-1620921096291-88f553896b58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXJhbWVsJTIwc3lydXB8ZW58MHx8fHwxNzYwOTQzNTg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "caramel syrup"
     }
   ]
 }

@@ -42,7 +42,7 @@ const formSchema = z.object({
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
   origin: z.string().min(2, { message: 'Origin is required.' }),
   image: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
-  category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management']),
+  category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management', 'bahan-pelengkap']),
   flavorProfile: flavorProfileSchema.optional(),
 });
 

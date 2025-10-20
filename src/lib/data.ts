@@ -79,6 +79,22 @@ let items: CoffeeItem[] = [
     origin: 'Panduan',
     image: PlaceHolderImages.find(img => img.id === 'cafe-1')?.imageUrl || '',
     category: 'cafe-management',
+  },
+  {
+    id: '8',
+    name: 'Frappe Base Powder',
+    description: 'Bubuk dasar untuk membuat minuman frappe yang lembut dan stabil.',
+    origin: 'Bahan',
+    image: PlaceHolderImages.find(img => img.id === 'syrup-1')?.imageUrl || '',
+    category: 'bahan-pelengkap',
+  },
+  {
+    id: '9',
+    name: 'Sirup Karamel',
+    description: 'Sirup rasa karamel klasik untuk menambah rasa manis dan aroma pada kopi, latte, atau frappe.',
+    origin: 'Bahan',
+    image: PlaceHolderImages.find(img => img.id === 'syrup-2')?.imageUrl || '',
+    category: 'bahan-pelengkap',
   }
 ];
 

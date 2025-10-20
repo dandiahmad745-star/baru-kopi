@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { categories } from '@/lib/types';
-import { Coffee, Wrench, NotebookText, GraduationCap, Building } from 'lucide-react';
+import { Coffee, Wrench, NotebookText, GraduationCap, Building, Package } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
 
 const categoryIcons: { [key: string]: React.ReactNode } = {
@@ -13,6 +13,7 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
   'brewing-recipes': <NotebookText className="w-8 h-8 text-primary" />,
   'barista-learning': <GraduationCap className="w-8 h-8 text-primary" />,
   'cafe-management': <Building className="w-8 h-8 text-primary" />,
+  'bahan-pelengkap': <Package className="w-8 h-8 text-primary" />,
 };
 
 export default function Home() {
@@ -39,7 +40,7 @@ export default function Home() {
           Selami Dunia Kopi
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {categories.slice(0, 5).map((category) => (
+          {categories.map((category) => (
              <Link href={`/${category.id}`} key={category.id} className="group">
               <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out group-hover:shadow-lg group-hover:-translate-y-1 border">
                 <CardContent className="p-6 flex flex-col items-start h-full">
