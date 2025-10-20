@@ -34,8 +34,8 @@ export default async function CategoryPage({ params }: { params: { category: str
   return (
     <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold font-headline text-primary">{categoryInfo.name}</h1>
-        <p className="mt-2 text-lg text-muted-foreground">{categoryInfo.description}</p>
+        <h1 className="text-4xl font-bold tracking-tight">{categoryInfo.name}</h1>
+        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">{categoryInfo.description}</p>
       </div>
 
       {items.length > 0 ? (
