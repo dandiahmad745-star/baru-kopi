@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,15 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { CoffeeItem } from '@/lib/types';
 import { categories } from '@/lib/types';
+import { Slider } from '@/components/ui/slider';
+import { Separator } from '@/components/ui/separator';
+
+const flavorProfileSchema = z.object({
+  acidity: z.number().min(0).max(5),
+  sweetness: z.number().min(0).max(5),
+  body: z.number().min(0).max(5),
+  bitterness: z.number().min(0).max(5),
+});
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -34,6 +43,7 @@ const formSchema = z.object({
   origin: z.string().min(2, { message: 'Origin is required.' }),
   image: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
   category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management']),
+  flavorProfile: flavorProfileSchema.optional(),
 });
 
 type ItemFormProps = {
@@ -54,14 +64,22 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
       origin: item?.origin || '',
       image: item?.image || '',
       category: item?.category || 'coffee-beans',
+      flavorProfile: item?.flavorProfile || { acidity: 3, sweetness: 3, body: 3, bitterness: 2 },
     },
   });
+
+  const watchCategory = form.watch('category');
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     
     const action = item ? updateItemAction : addItemAction;
+    
     const payload = item ? { id: item.id, ...values } : values;
+    
+    if (payload.category !== 'coffee-beans') {
+      delete payload.flavorProfile;
+    }
 
     // @ts-ignore
     const result = await action(payload);
@@ -150,6 +168,63 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
             </FormItem>
           )}
         />
+
+        {watchCategory === 'coffee-beans' && (
+          <div className="space-y-6 pt-4">
+            <Separator />
+            <h4 className="text-md font-semibold leading-none">Flavor Profile</h4>
+            <Controller
+              name="flavorProfile.acidity"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Acidity: {field.value}</FormLabel>
+                  <FormControl>
+                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Controller
+              name="flavorProfile.sweetness"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sweetness: {field.value}</FormLabel>
+                  <FormControl>
+                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Controller
+              name="flavorProfile.body"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Body: {field.value}</FormLabel>
+                  <FormControl>
+                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Controller
+              name="flavorProfile.bitterness"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Bitterness: {field.value}</FormLabel>
+                  <FormControl>
+                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Separator />
+          </div>
+        )}
+
         <div className="flex justify-end gap-2 mt-4">
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
           <Button type="submit" disabled={isSubmitting}>

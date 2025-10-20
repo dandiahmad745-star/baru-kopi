@@ -8,6 +8,13 @@ export const categories: { id: Category; name: string; description: string }[] =
   { id: 'cafe-management', name: 'Manajemen Kafe', description: 'Pelajari sisi bisnis dalam menjalankan kafe yang sukses.' },
 ];
 
+export interface FlavorProfile {
+  acidity: number;
+  sweetness: number;
+  body: number;
+  bitterness: number;
+}
+
 export interface CoffeeItem {
   id: string;
   name: string;
@@ -19,6 +26,7 @@ export interface CoffeeItem {
   tastingNotes?: string[];
   altitude?: string;
   process?: string;
+  flavorProfile?: FlavorProfile;
   // Fields for recipes
   tools?: string[];
   coffeeDose?: string;

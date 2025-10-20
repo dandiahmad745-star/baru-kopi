@@ -5,11 +5,12 @@ import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { CoffeeItem } from '@/lib/types';
+import type { CoffeeItem, FlavorProfile } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Leaf, Mountain, Droplets, Download, X, Loader2 } from 'lucide-react';
+import { Mountain, Droplets, Download, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
+import { FlavorProfileChart } from '@/components/charts/flavor-profile-chart';
 
 type BeanDetailModalProps = {
   isOpen: boolean;
@@ -85,7 +86,7 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
       if (item.tastingNotes && item.tastingNotes.length > 0) {
         pdf.setFontSize(12);
         pdf.setFont('helvetica', 'bold');
-        pdf.text('Profil Rasa', 15, y);
+        pdf.text('Catatan Rasa', 15, y);
         y += 8;
         
         pdf.setFontSize(10);
@@ -168,9 +169,18 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
                     </div>
                 </div>
 
+                {item.flavorProfile && (
+                  <div>
+                    <h4 className="font-semibold mb-2">Profil Rasa</h4>
+                    <div className="w-full h-64">
+                       <FlavorProfileChart flavorProfile={item.flavorProfile} />
+                    </div>
+                  </div>
+                )}
+                
                 {item.tastingNotes && item.tastingNotes.length > 0 && (
                     <div>
-                    <h4 className="font-semibold flex items-center mb-2"><Leaf className="w-5 h-5 mr-2 text-primary" /> Profil Rasa</h4>
+                    <h4 className="font-semibold mb-2">Catatan Rasa</h4>
                     <div className="flex flex-wrap gap-2">
                         {item.tastingNotes.map(note => (
                         <Badge key={note} variant="outline">{note}</Badge>

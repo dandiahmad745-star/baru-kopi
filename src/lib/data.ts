@@ -12,6 +12,7 @@ let items: CoffeeItem[] = [
     tastingNotes: ['Floral', 'Fruity', 'Bright Acidity', 'Clean Finish'],
     altitude: '1200-1500 mdpl',
     process: 'Giling Basah (Semi-Washed)',
+    flavorProfile: { acidity: 4, sweetness: 3, body: 3, bitterness: 2 },
   },
   {
     id: '2',
@@ -23,6 +24,7 @@ let items: CoffeeItem[] = [
     tastingNotes: ['Dark Chocolate', 'Earthy', 'Bold', 'Low Acidity'],
     altitude: '400-800 mdpl',
     process: 'Natural',
+    flavorProfile: { acidity: 1, sweetness: 2, body: 5, bitterness: 4 },
   },
   {
     id: '3',

@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { login, logout } from '@/lib/auth';
 import { getItems, addItem, updateItem, deleteItem } from '@/lib/data';
 import type { CoffeeItem } from '@/lib/types';
+import { categories } from '@/lib/types';
 
 type ActionResponse = {
   success: boolean;
@@ -25,12 +26,20 @@ export async function handleLogout() {
   await logout();
 }
 
+const flavorProfileSchema = z.object({
+  acidity: z.number().min(0).max(5),
+  sweetness: z.number().min(0).max(5),
+  body: z.number().min(0).max(5),
+  bitterness: z.number().min(0).max(5),
+});
+
 const itemSchema = z.object({
   name: z.string().min(2),
   description: z.string().min(10),
   origin: z.string().min(2),
   image: z.string().url().optional().or(z.literal('')),
   category: z.enum(['coffee-beans', 'tools-equipment', 'brewing-recipes', 'barista-learning', 'cafe-management']),
+  flavorProfile: flavorProfileSchema.optional(),
 });
 
 const updateItemSchema = itemSchema.extend({
