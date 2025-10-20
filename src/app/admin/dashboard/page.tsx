@@ -1,4 +1,4 @@
-import { getItems } from '@/lib/data';
+import { getItems, getCreators } from '@/lib/data';
 import { protectPage } from '@/lib/auth';
 import { DashboardClient } from './components/dashboard-client';
 import { LogoutButton } from '@/components/logout-button';
@@ -11,6 +11,7 @@ export const metadata = {
 export default async function DashboardPage() {
   const user = await protectPage();
   const allItems = await getItems();
+  const allCreators = await getCreators();
 
   return (
     <div className="min-h-screen bg-muted/40">
@@ -25,7 +26,7 @@ export default async function DashboardPage() {
         </div>
       </header>
       <main className="p-4 sm:px-6 sm:py-0">
-        <DashboardClient initialItems={allItems} />
+        <DashboardClient initialItems={allItems} initialCreators={allCreators} />
       </main>
     </div>
   );

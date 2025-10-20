@@ -1,4 +1,4 @@
-import type { CoffeeItem, Category } from './types';
+import type { CoffeeItem, Category, Creator } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 let items: CoffeeItem[] = [
@@ -82,6 +82,23 @@ let items: CoffeeItem[] = [
   }
 ];
 
+let creators: Creator[] = [
+    {
+        id: 'creator-1',
+        name: 'Ahmad Sutejo',
+        title: 'Pengembang Utama',
+        description: 'Ahmad adalah seorang pengembang perangkat lunak dengan hasrat untuk kopi dan teknologi. Dia memimpin pengembangan teknis CoffeLearning, memastikan platform berjalan lancar dan selalu menggunakan teknologi terbaru untuk memberikan pengalaman belajar terbaik bagi para penggemar kopi.',
+        image: 'https://picsum.photos/seed/person1/512/512'
+    },
+    {
+        id: 'creator-2',
+        name: 'Siti Nurhaliza',
+        title: 'Ahli Konten & Barista',
+        description: 'Siti adalah seorang barista profesional dengan pengalaman lebih dari satu dekade di industri kopi. Keahliannya dalam menyeduh dan pengetahuannya yang mendalam tentang biji kopi menjadi landasan utama untuk semua konten edukasi yang ada di CoffeLearning. Dia berdedikasi untuk berbagi cintanya pada kopi.',
+        image: 'https://picsum.photos/seed/person2/512/512'
+    }
+]
+
 // In-memory data management. Resets on server restart.
 export async function getItems(category?: Category): Promise<CoffeeItem[]> {
   if (category) {
@@ -96,7 +113,7 @@ export async function getItemById(id: string): Promise<CoffeeItem | undefined> {
 
 export async function addItem(itemData: Omit<CoffeeItem, 'id'>): Promise<CoffeeItem> {
   const newItem: CoffeeItem = {
-    id: (Math.max(...items.map(i => parseInt(i.id))) + 1).toString(),
+    id: `item-${Date.now()}`,
     ...itemData,
   };
   items.push(newItem);
@@ -116,4 +133,33 @@ export async function deleteItem(id: string): Promise<{ success: boolean }> {
   const initialLength = items.length;
   items = items.filter(item => item.id !== id);
   return { success: items.length < initialLength };
+}
+
+// Creator data management
+export async function getCreators(): Promise<Creator[]> {
+    return creators;
+}
+
+export async function addCreator(creatorData: Omit<Creator, 'id'>): Promise<Creator> {
+    const newCreator: Creator = {
+      id: `creator-${Date.now()}`,
+      ...creatorData,
+    };
+    creators.push(newCreator);
+    return newCreator;
+}
+
+export async function updateCreator(updatedCreator: Creator): Promise<Creator | null> {
+    const creatorIndex = creators.findIndex(creator => creator.id === updatedCreator.id);
+    if (creatorIndex > -1) {
+        creators[creatorIndex] = updatedCreator;
+        return updatedCreator;
+    }
+    return null;
+}
+
+export async function deleteCreator(id: string): Promise<{ success: boolean }> {
+    const initialLength = creators.length;
+    creators = creators.filter(creator => creator.id !== id);
+    return { success: creators.length < initialLength };
 }

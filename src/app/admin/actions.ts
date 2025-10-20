@@ -4,14 +4,15 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { login, logout } from '@/lib/auth';
-import { getItems, addItem, updateItem, deleteItem } from '@/lib/data';
-import type { CoffeeItem } from '@/lib/types';
+import { getItems, addItem, updateItem, deleteItem, getCreators, addCreator, updateCreator, deleteCreator } from '@/lib/data';
+import type { CoffeeItem, Creator } from '@/lib/types';
 import { categories } from '@/lib/types';
 
 type ActionResponse = {
   success: boolean;
   error?: string;
   items?: CoffeeItem[];
+  creators?: Creator[];
 };
 
 export async function handleLogin(username: string, password: string): Promise<{success: boolean, message: string}> {
@@ -45,6 +46,18 @@ const itemSchema = z.object({
 const updateItemSchema = itemSchema.extend({
   id: z.string(),
 });
+
+const creatorSchema = z.object({
+  name: z.string().min(2),
+  title: z.string().min(2),
+  description: z.string().min(10),
+  image: z.string().url().optional().or(z.literal('')),
+});
+
+const updateCreatorSchema = creatorSchema.extend({
+  id: z.string(),
+});
+
 
 export async function addItemAction(
   payload: z.infer<typeof itemSchema>
@@ -106,5 +119,68 @@ export async function deleteItemAction(id: string): Promise<ActionResponse> {
     return { success: true, items: updatedItems };
   } catch (e) {
     return { success: false, error: 'Failed to delete item.' };
+  }
+}
+
+export async function addCreatorAction(
+  payload: z.infer<typeof creatorSchema>
+): Promise<ActionResponse> {
+  const validation = creatorSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, error: validation.error.message };
+  }
+
+  try {
+    await addCreator(validation.data);
+    const updatedCreators = await getCreators();
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/creators');
+    revalidatePath('/');
+    return { success: true, creators: updatedCreators };
+  } catch (e) {
+    return { success: false, error: 'Failed to add creator.' };
+  }
+}
+
+export async function updateCreatorAction(
+  payload: z.infer<typeof updateCreatorSchema>
+): Promise<ActionResponse> {
+  const validation = updateCreatorSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, error: validation.error.message };
+  }
+
+  try {
+    const result = await updateCreator(validation.data);
+    if (!result) {
+        return { success: false, error: 'Creator not found.' };
+    }
+    const updatedCreators = await getCreators();
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/creators');
+    revalidatePath('/');
+    return { success: true, creators: updatedCreators };
+  } catch (e) {
+    return { success: false, error: 'Failed to update creator.' };
+  }
+}
+
+export async function deleteCreatorAction(id: string): Promise<ActionResponse> {
+  if (!id) {
+    return { success: false, error: 'Creator ID is required.' };
+  }
+  
+  try {
+    const result = await deleteCreator(id);
+    if (!result.success) {
+      return { success: false, error: 'Creator not found or already deleted.' };
+    }
+    const updatedCreators = await getCreators();
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/creators');
+    revalidatePath('/');
+    return { success: true, creators: updatedCreators };
+  } catch (e) {
+    return { success: false, error: 'Failed to delete creator.' };
   }
 }

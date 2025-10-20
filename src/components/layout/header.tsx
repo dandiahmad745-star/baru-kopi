@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Coffee, Menu } from 'lucide-react';
+import { Coffee, Menu, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { categories } from '@/lib/types';
 import {
@@ -22,9 +22,14 @@ export default function Header() {
     return null;
   }
   
-  const navLinks = categories.map(category => (
-    <Button variant="ghost" asChild key={category.id} className="text-muted-foreground hover:text-foreground transition-colors">
-      <Link href={`/${category.id}`}>{category.name}</Link>
+  const mainNavLinks = [
+      ...categories,
+      { id: 'creators', name: 'Pencipta', description: 'Tim di balik CoffeLearning' }
+  ];
+
+  const navLinks = mainNavLinks.map(link => (
+    <Button variant="ghost" asChild key={link.id} className="text-muted-foreground hover:text-foreground transition-colors">
+      <Link href={`/${link.id}`}>{link.name}</Link>
     </Button>
   ));
 
@@ -59,14 +64,14 @@ export default function Header() {
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col space-y-4 py-8">
-                  {categories.map(category => (
+                  {mainNavLinks.map(link => (
                     <Link
-                      key={category.id}
-                      href={`/${category.id}`}
+                      key={link.id}
+                      href={`/${link.id}`}
                       className="text-lg font-medium text-muted-foreground hover:text-foreground"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      {category.name}
+                      {link.name}
                     </Link>
                   ))}
                 </div>

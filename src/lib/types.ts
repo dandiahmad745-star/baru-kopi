@@ -34,3 +34,11 @@ export interface CoffeeItem {
   waterTemp?: string;
   brewingSteps?: string[];
 }
+
+export interface Creator {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  image: string;
+}
