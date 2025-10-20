@@ -16,11 +16,7 @@ type ActionResponse = {
 };
 
 export async function handleLogin(username: string, password: string): Promise<{success: boolean, message: string}> {
-  const result = await login(username, password);
-  if (result.success) {
-    redirect('/admin/dashboard');
-  }
-  return result;
+  return await login(username, password);
 }
 
 export async function handleLogout() {

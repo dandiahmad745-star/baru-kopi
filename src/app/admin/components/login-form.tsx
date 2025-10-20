@@ -37,20 +37,32 @@ export function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    const result = await handleLogin(values.username, values.password);
-    setIsSubmitting(false);
-
-    if (!result.success) {
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: result.message,
-      });
-    } else {
+    try {
+        const result = await handleLogin(values.username, values.password);
+        
+        if (!result.success) {
+          toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: result.message,
+          });
+          setIsSubmitting(false);
+        } else {
+            toast({
+                title: 'Login Successful',
+                description: 'Redirecting to dashboard...',
+            });
+            // Redirect on success
+            window.location.href = '/admin/dashboard';
+        }
+    } catch (error) {
+        console.error("Login error:", error);
         toast({
-            title: 'Login Successful',
-            description: 'Redirecting to dashboard...',
+            variant: 'destructive',
+            title: 'An Error Occurred',
+            description: 'Please try again later.',
         });
+        setIsSubmitting(false);
     }
   }
 
