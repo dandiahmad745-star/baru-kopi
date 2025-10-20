@@ -24,7 +24,7 @@ import {
 import { addItemAction, updateItemAction } from '../../actions';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { Loader2, Files } from 'lucide-react';
+import { Loader2, Files, Copy, ClipboardPaste } from 'lucide-react';
 import type { CoffeeItem } from '@/lib/types';
 import { categories } from '@/lib/types';
 import { Slider } from '@/components/ui/slider';
@@ -180,6 +180,31 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     }
   };
 
+  const handleCopyTemplate = () => {
+    navigator.clipboard.writeText(JSON.stringify(jsonTemplate, null, 2));
+    toast({
+      title: 'Template disalin!',
+      description: 'Format JSON telah disalin ke clipboard Anda.',
+    });
+  };
+
+  const handlePasteFromClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      setJsonInput(text);
+      toast({
+        title: 'JSON Ditempel!',
+        description: 'Data dari clipboard telah ditempel ke area teks.',
+      });
+    } catch (err) {
+      toast({
+        variant: 'destructive',
+        title: 'Gagal menempel',
+        description: 'Tidak dapat membaca dari clipboard. Pastikan Anda telah memberikan izin.',
+      });
+    }
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 pr-1">
@@ -193,15 +218,29 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
                 </div>
             </AccordionTrigger>
             <AccordionContent className="space-y-4 pt-2">
-              <Textarea
-                placeholder="Tempelkan data JSON di sini..."
-                value={jsonInput}
-                onChange={(e) => setJsonInput(e.target.value)}
-                className="min-h-[100px] font-mono text-xs"
-              />
+               <div className="space-y-2">
+                <div className="flex justify-end">
+                    <Button type="button" variant="ghost" size="sm" onClick={handlePasteFromClipboard} className="gap-2">
+                        <ClipboardPaste className="h-4 w-4" />
+                        Tempel
+                    </Button>
+                </div>
+                <Textarea
+                    placeholder="Tempelkan data JSON di sini..."
+                    value={jsonInput}
+                    onChange={(e) => setJsonInput(e.target.value)}
+                    className="min-h-[100px] font-mono text-xs"
+                />
+              </div>
               <Button type="button" variant="secondary" size="sm" onClick={handleApplyJson}>Terapkan JSON</Button>
                <div>
-                <p className="text-xs text-muted-foreground mb-2">Salin dan modifikasi format JSON di bawah ini:</p>
+                 <div className="flex justify-between items-center mb-2">
+                    <p className="text-xs text-muted-foreground">Salin dan modifikasi format JSON di bawah ini:</p>
+                    <Button type="button" variant="ghost" size="sm" onClick={handleCopyTemplate} className="gap-2">
+                        <Copy className="h-4 w-4" />
+                        Salin
+                    </Button>
+                </div>
                 <pre className="p-2 bg-muted rounded-md text-xs overflow-x-auto">
                   <code>{JSON.stringify(jsonTemplate, null, 2)}</code>
                 </pre>
@@ -459,5 +498,3 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     </Form>
   );
 }
-
-    
