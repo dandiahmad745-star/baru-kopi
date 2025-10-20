@@ -1,36 +1,39 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import { getItems } from '@/lib/data';
-import { categories } from '@/lib/types';
-import { notFound } from 'next/navigation';
+import { categories, type CoffeeItem } from '@/lib/types';
 import ItemCard from '@/components/item-card';
+import { RecipeDetailModal } from '@/components/recipe-detail-modal';
+import { notFound } from 'next/navigation';
 
-export async function generateStaticParams() {
-  return categories.map((category) => ({
-    category: category.id,
-  }));
-}
+export default function CategoryPage({ params }: { params: { category: string } }) {
+  const [items, setItems] = useState<CoffeeItem[]>([]);
+  const [selectedItem, setSelectedItem] = useState<CoffeeItem | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-export async function generateMetadata({ params }: { params: { category: string } }) {
   const categoryInfo = categories.find(c => c.id === params.category);
-  if (!categoryInfo) {
-    return {
-      title: 'Not Found'
+
+  useEffect(() => {
+    if (categoryInfo) {
+      getItems(categoryInfo.id).then(setItems);
     }
-  }
-  return {
-    title: `${categoryInfo.name} | CoffeLearning`,
-    description: categoryInfo.description,
-  }
-}
-
-export default async function CategoryPage({ params }: { params: { category: string } }) {
-  const categoryInfo = categories.find(c => c.id === params.category);
+  }, [categoryInfo]);
   
   if (!categoryInfo) {
     notFound();
   }
 
-  const items = await getItems(categoryInfo.id);
+  const handleItemClick = (item: CoffeeItem) => {
+    setSelectedItem(item);
+    setIsModalOpen(true);
+  };
 
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedItem(null);
+  };
+  
   return (
     <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
@@ -41,13 +44,21 @@ export default async function CategoryPage({ params }: { params: { category: str
       {items.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {items.map(item => (
-            <ItemCard key={item.id} item={item} />
+            <ItemCard key={item.id} item={item} onClick={() => handleItemClick(item)} />
           ))}
         </div>
       ) : (
         <div className="text-center py-16">
           <p className="text-xl text-muted-foreground">Belum ada item yang ditemukan di kategori ini.</p>
         </div>
+      )}
+
+      {selectedItem && (
+        <RecipeDetailModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          item={selectedItem}
+        />
       )}
     </div>
   );
