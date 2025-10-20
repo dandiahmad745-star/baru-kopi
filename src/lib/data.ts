@@ -1,144 +1,127 @@
+import fs from 'fs/promises';
+import path from 'path';
 import type { CoffeeItem, Category, Creator } from './types';
-import { supabase } from './supabase-client';
 
-// The in-memory data has been commented out, as we are now attempting to use Supabase.
-/*
-let items: CoffeeItem[] = [ ... ];
-let creators: Creator[] = [ ... ];
-*/
+// Define paths to our JSON data files
+const itemsPath = path.join(process.cwd(), 'src', 'data', 'items.json');
+const creatorsPath = path.join(process.cwd(), 'src', 'data', 'creators.json');
 
-// --- Supabase Data Management ---
-// NOTE: This code is experimental and likely non-functional.
-// It assumes a Supabase setup with tables 'items' and 'creators'
-// that perfectly match the 'CoffeeItem' and 'Creator' types.
+// Helper function to read data from a JSON file
+async function readData<T>(filePath: string): Promise<T[]> {
+  try {
+    const fileContent = await fs.readFile(filePath, 'utf-8');
+    return JSON.parse(fileContent);
+  } catch (error) {
+    // If the file doesn't exist, return an empty array
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    console.error(`Error reading data from ${filePath}:`, error);
+    throw error;
+  }
+}
+
+// Helper function to write data to a JSON file
+async function writeData<T>(filePath: string, data: T[]): Promise<void> {
+  try {
+    await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (error) {
+    console.error(`Error writing data to ${filePath}:`, error);
+    throw error;
+  }
+}
+
+// --- Item Data Management ---
 
 export async function getItems(category?: Category): Promise<CoffeeItem[]> {
-  let query = supabase.from('items').select('*');
-  
+  const items = await readData<CoffeeItem>(itemsPath);
   if (category) {
-    query = query.eq('category', category);
+    return items.filter(item => item.category === category);
   }
-
-  const { data, error } = await query;
-  
-  if (error) {
-    console.error('Error fetching items from Supabase:', error);
-    return [];
-  }
-  
-  // Assuming the data from Supabase matches the CoffeeItem type structure.
-  // This is a major assumption that might not hold true.
-  return data as CoffeeItem[];
+  return items;
 }
 
 export async function getItemById(id: string): Promise<CoffeeItem | undefined> {
-  const { data, error } = await supabase
-    .from('items')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error) {
-    console.error('Error fetching item by id from Supabase:', error);
-    return undefined;
-  }
-  
-  return data as CoffeeItem;
+  const items = await readData<CoffeeItem>(itemsPath);
+  return items.find(item => item.id === id);
 }
 
 export async function addItem(itemData: Omit<CoffeeItem, 'id'>): Promise<CoffeeItem> {
-  const { data, error } = await supabase
-    .from('items')
-    .insert([itemData])
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Error adding item to Supabase:', error);
-    throw new Error('Failed to add item.');
-  }
-
-  return data as CoffeeItem;
+  const items = await readData<CoffeeItem>(itemsPath);
+  const newItem: CoffeeItem = {
+    ...itemData,
+    id: new Date().getTime().toString(), // Simple unique ID generation
+  };
+  items.push(newItem);
+  await writeData(itemsPath, items);
+  return newItem;
 }
 
 export async function updateItem(updatedItem: CoffeeItem): Promise<CoffeeItem | null> {
-  const { data, error } = await supabase
-    .from('items')
-    .update(updatedItem)
-    .eq('id', updatedItem.id)
-    .select()
-    .single();
-    
-  if (error) {
-    console.error('Error updating item in Supabase:', error);
-    return null;
+  let items = await readData<CoffeeItem>(itemsPath);
+  const itemIndex = items.findIndex(item => item.id === updatedItem.id);
+
+  if (itemIndex === -1) {
+    return null; // Item not found
   }
 
-  return data as CoffeeItem;
+  items[itemIndex] = { ...items[itemIndex], ...updatedItem };
+  await writeData(itemsPath, items);
+  return items[itemIndex];
 }
 
 export async function deleteItem(id: string): Promise<{ success: boolean }> {
-  const { error } = await supabase
-    .from('items')
-    .delete()
-    .eq('id', id);
+  let items = await readData<CoffeeItem>(itemsPath);
+  const initialLength = items.length;
+  items = items.filter(item => item.id !== id);
 
-  if (error) {
-    console.error('Error deleting item from Supabase:', error);
-    return { success: false };
+  if (items.length === initialLength) {
+    return { success: false }; // Item not found
   }
 
+  await writeData(itemsPath, items);
   return { success: true };
 }
 
-// Creator data management
+// --- Creator Data Management ---
+
 export async function getCreators(): Promise<Creator[]> {
-    const { data, error } = await supabase.from('creators').select('*');
-    if (error) {
-        console.error('Error fetching creators from Supabase:', error);
-        return [];
-    }
-    return data as Creator[];
+  return await readData<Creator>(creatorsPath);
 }
 
 export async function addCreator(creatorData: Omit<Creator, 'id'>): Promise<Creator> {
-    const { data, error } = await supabase
-        .from('creators')
-        .insert([creatorData])
-        .select()
-        .single();
-    
-    if (error) {
-        console.error('Error adding creator to Supabase:', error);
-        throw new Error('Failed to add creator.');
-    }
-    return data as Creator;
+  const creators = await readData<Creator>(creatorsPath);
+  const newCreator: Creator = {
+    ...creatorData,
+    id: new Date().getTime().toString(), // Simple unique ID generation
+  };
+  creators.push(newCreator);
+  await writeData(creatorsPath, creators);
+  return newCreator;
 }
 
 export async function updateCreator(updatedCreator: Creator): Promise<Creator | null> {
-    const { data, error } = await supabase
-        .from('creators')
-        .update(updatedCreator)
-        .eq('id', updatedCreator.id)
-        .select()
-        .single();
+  let creators = await readData<Creator>(creatorsPath);
+  const creatorIndex = creators.findIndex(c => c.id === updatedCreator.id);
 
-    if (error) {
-        console.error('Error updating creator in Supabase:', error);
-        return null;
-    }
-    return data as Creator;
+  if (creatorIndex === -1) {
+    return null;
+  }
+
+  creators[creatorIndex] = { ...creators[creatorIndex], ...updatedCreator };
+  await writeData(creatorsPath, creators);
+  return creators[creatorIndex];
 }
 
 export async function deleteCreator(id: string): Promise<{ success: boolean }> {
-    const { error } = await supabase
-        .from('creators')
-        .delete()
-        .eq('id', id);
+  let creators = await readData<Creator>(creatorsPath);
+  const initialLength = creators.length;
+  creators = creators.filter(c => c.id !== id);
 
-    if (error) {
-        console.error('Error deleting creator from Supabase:', error);
-        return { success: false };
-    }
-    return { success: true };
+  if (creators.length === initialLength) {
+    return { success: false };
+  }
+
+  await writeData(creatorsPath, creators);
+  return { success: true };
 }

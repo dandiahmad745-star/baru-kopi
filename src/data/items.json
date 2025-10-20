@@ -1,0 +1,130 @@
+
+[
+  {
+    "id": "bean-001",
+    "name": "Aceh Gayo Natural",
+    "description": "Biji kopi single origin dari dataran tinggi Gayo, Aceh. Diproses secara natural untuk menonjolkan rasa buah yang kompleks dan manis.",
+    "origin": "Aceh, Indonesia",
+    "image": "https://picsum.photos/seed/aceh-gayo/600/400",
+    "category": "coffee-beans",
+    "tastingNotes": [
+      "Wild Berry",
+      "Tropical Fruit",
+      "Brown Sugar"
+    ],
+    "altitude": "1400-1600 mdpl",
+    "process": "Natural",
+    "flavorProfile": {
+      "acidity": 4,
+      "sweetness": 4,
+      "body": 3,
+      "bitterness": 2
+    }
+  },
+  {
+    "id": "bean-002",
+    "name": "Bali Kintamani Honey",
+    "description": "Kopi dari Kintamani, Bali, yang terkenal dengan cita rasa jeruk segarnya. Proses madu memberikan keseimbangan rasa manis dan asam yang menyenangkan.",
+    "origin": "Bali, Indonesia",
+    "image": "https://picsum.photos/seed/bali-kintamani/600/400",
+    "category": "coffee-beans",
+    "tastingNotes": [
+      "Orange Peel",
+      "Tamarind",
+      "Honey"
+    ],
+    "altitude": "1200-1400 mdpl",
+    "process": "Honey",
+    "flavorProfile": {
+      "acidity": 5,
+      "sweetness": 3,
+      "body": 3,
+      "bitterness": 1
+    }
+  },
+  {
+    "id": "tool-001",
+    "name": "V60 Dripper Ceramic",
+    "description": "Alat seduh manual pour-over yang ikonik. Terbuat dari keramik untuk retensi panas yang lebih baik, menghasilkan seduhan yang bersih dan jernih.",
+    "origin": "Equipment",
+    "image": "https://picsum.photos/seed/v60-dripper/600/400",
+    "category": "tools-equipment"
+  },
+  {
+    "id": "tool-002",
+    "name": "Timemore C3 Grinder",
+    "description": "Penggiling kopi manual berkualitas dengan burr stainless steel S2C. Memberikan gilingan yang konsisten untuk berbagai metode seduh.",
+    "origin": "Equipment",
+    "image": "https://picsum.photos/seed/timemore-grinder/600/400",
+    "category": "tools-equipment"
+  },
+  {
+    "id": "recipe-001",
+    "name": "Resep V60 ala Tetsu Kasuya",
+    "description": "Metode seduh 4:6 yang dipopulerkan oleh juara World Brewers Cup 2016. Memungkinkan Anda mengontrol rasa manis dan asam dari kopi.",
+    "origin": "Guide",
+    "image": "https://picsum.photos/seed/v60-recipe/600/400",
+    "category": "brewing-recipes",
+    "tastingNotes": [
+      "Balanced",
+      "Sweet Finish"
+    ],
+    "tools": [
+      "V60 Dripper",
+      "Paper Filter",
+      "Gooseneck Kettle",
+      "Grinder",
+      "Scale"
+    ],
+    "coffeeDose": "20 gram",
+    "waterRatio": "1:15",
+    "waterTemp": "92°C",
+    "brewingSteps": [
+      "Tuang 60g air untuk blooming selama 45 detik.",
+      "Tuang kedua hingga 120g untuk mengatur rasa manis.",
+      "Tuang ketiga hingga 180g untuk mengatur keasaman.",
+      "Tuang keempat hingga 240g untuk mengatur kekuatan.",
+      "Tuang terakhir hingga 300g dan biarkan air surut."
+    ]
+  },
+  {
+    "id": "barista-001",
+    "name": "Dasar-dasar Latte Art",
+    "description": "Pelajari teknik dasar untuk membuat latte art yang indah, mulai dari steaming susu yang benar hingga cara menuang bentuk hati (heart).",
+    "origin": "Tutorial",
+    "image": "https://picsum.photos/seed/latte-art-basics/600/400",
+    "category": "barista-learning",
+    "tastingNotes": [],
+    "tools": [
+      "Mesin Espresso",
+      "Milk Jug",
+      "Cangkir Cappuccino"
+    ],
+    "coffeeDose": "18-20 gram espresso",
+    "waterRatio": "N/A",
+    "waterTemp": "Susu 60-65°C",
+    "brewingSteps": [
+      "Ekstrak double shot espresso ke dalam cangkir.",
+      "Steam susu hingga mencapai tekstur microfoam yang halus dan mengkilap.",
+      "Mulai tuang susu dari ketinggian untuk memecah crema.",
+      "Dekatkan milk jug ke permukaan kopi.",
+      "Dorong busa susu untuk membentuk pola hati di tengah cangkir."
+    ]
+  },
+  {
+    "id": "management-001",
+    "name": "Menghitung Cost of Goods Sold (COGS)",
+    "description": "Panduan esensial bagi pemilik kafe untuk memahami cara menghitung biaya bahan baku per cangkir kopi untuk menentukan harga jual yang tepat.",
+    "origin": "Business",
+    "image": "https://picsum.photos/seed/cafe-cogs/600/400",
+    "category": "cafe-management"
+  },
+  {
+    "id": "syrup-001",
+    "name": "Sirup Karamel Toffin",
+    "description": "Sirup karamel premium yang memberikan rasa manis dan sedikit gurih. Sempurna untuk minuman latte, macchiato, atau kreasi kopi lainnya.",
+    "origin": "Syrup",
+    "image": "https://picsum.photos/seed/caramel-syrup/600/400",
+    "category": "bahan-pelengkap"
+  }
+]

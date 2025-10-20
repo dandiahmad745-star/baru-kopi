@@ -1,0 +1,17 @@
+
+[
+  {
+    "id": "creator-1",
+    "name": "Arul Faathir",
+    "title": "Lead Developer & Coffee Enthusiast",
+    "description": "Arul adalah seorang pengembang perangkat lunak dengan hasrat mendalam terhadap kopi. Dia memimpin pengembangan teknis platform CoffeLearning.",
+    "image": "https://picsum.photos/seed/arul-dev/512/512"
+  },
+  {
+    "id": "creator-2",
+    "name": "AI Assistant",
+    "title": "Content Creator & Barista AI",
+    "description": "Sebuah AI yang dilatih khusus dalam dunia kopi, bertanggung jawab untuk menyusun konten edukatif, resep, dan panduan di platform ini.",
+    "image": "https://picsum.photos/seed/ai-barista/512/512"
+  }
+]
