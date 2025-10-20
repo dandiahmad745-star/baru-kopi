@@ -103,7 +103,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 pr-1">
         <FormField
           control={form.control}
           name="name"
@@ -236,3 +236,5 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     </Form>
   );
 }
+
+    

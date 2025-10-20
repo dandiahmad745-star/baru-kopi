@@ -49,6 +49,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function DashboardClient({ initialItems, initialCreators }: { initialItems: CoffeeItem[], initialCreators: Creator[] }) {
   const [items, setItems] = useState<CoffeeItem[]>(initialItems);
@@ -126,15 +127,17 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
                       Add Item
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl">
+                  <DialogContent className="sm:max-w-xl max-h-[90vh]">
                     <DialogHeader>
                       <DialogTitle>{editingItem ? 'Edit Item' : 'Add New Item'}</DialogTitle>
                     </DialogHeader>
-                    <ItemForm
-                      item={editingItem}
-                      onSuccess={handleItemFormSuccess}
-                      onCancel={() => setIsItemFormOpen(false)}
-                    />
+                    <ScrollArea className="pr-6 -mr-6">
+                        <ItemForm
+                        item={editingItem}
+                        onSuccess={handleItemFormSuccess}
+                        onCancel={() => setIsItemFormOpen(false)}
+                        />
+                    </ScrollArea>
                   </DialogContent>
                 </Dialog>
                  <Dialog open={isCreatorFormOpen} onOpenChange={setIsCreatorFormOpen}>
@@ -332,3 +335,5 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
     </>
   );
 }
+
+    
