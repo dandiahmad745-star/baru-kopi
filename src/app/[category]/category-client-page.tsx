@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { getItems } from '@/lib/data';
 import { categories, type CoffeeItem } from '@/lib/types';
 import ItemCard from '@/components/item-card';
-import { RecipeDetailModal } from '@/components/recipe-detail-modal';
+import { RecipeDetailModal } from '@/components/modals/recipe-detail-modal';
+import { BeanDetailModal } from '@/components/modals/bean-detail-modal';
 import { notFound } from 'next/navigation';
 
 export function CategoryClientPage({ category }: { category: string }) {
@@ -33,6 +34,42 @@ export function CategoryClientPage({ category }: { category: string }) {
     setIsModalOpen(false);
     setSelectedItem(null);
   };
+  
+  const renderModal = () => {
+    if (!selectedItem) return null;
+
+    if (selectedItem.category === 'coffee-beans') {
+      return (
+        <BeanDetailModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          item={selectedItem}
+        />
+      );
+    }
+    
+    if (selectedItem.category === 'brewing-recipes') {
+        return (
+            <RecipeDetailModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                item={selectedItem}
+            />
+        )
+    }
+
+    // Potentially more modal types for other categories in the future
+    // For now, we can decide if we want a default modal or none for other categories.
+    // Let's not open a modal for other categories for now.
+    return null;
+  };
+
+  const onItemClick = (item: CoffeeItem) => {
+    if (item.category === 'coffee-beans' || item.category === 'brewing-recipes') {
+        handleItemClick(item);
+    }
+    // For other categories, clicking does nothing for now.
+  }
 
   return (
     <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
@@ -44,7 +81,7 @@ export function CategoryClientPage({ category }: { category: string }) {
       {items.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {items.map(item => (
-            <ItemCard key={item.id} item={item} onClick={() => handleItemClick(item)} />
+            <ItemCard key={item.id} item={item} onClick={() => onItemClick(item)} />
           ))}
         </div>
       ) : (
@@ -53,13 +90,7 @@ export function CategoryClientPage({ category }: { category: string }) {
         </div>
       )}
 
-      {selectedItem && (
-        <RecipeDetailModal
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-          item={selectedItem}
-        />
-      )}
+      {renderModal()}
     </div>
   );
 }

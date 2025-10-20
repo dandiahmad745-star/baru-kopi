@@ -15,4 +15,14 @@ export interface CoffeeItem {
   origin: string;
   image: string;
   category: Category;
+  // Fields for coffee beans
+  tastingNotes?: string[];
+  altitude?: string;
+  process?: string;
+  // Fields for recipes
+  tools?: string[];
+  coffeeDose?: string;
+  waterRatio?: string;
+  waterTemp?: string;
+  brewingSteps?: string[];
 }

@@ -9,6 +9,9 @@ let items: CoffeeItem[] = [
     origin: 'Aceh, Indonesia',
     image: PlaceHolderImages.find(img => img.id === 'coffee-beans-1')?.imageUrl || '',
     category: 'coffee-beans',
+    tastingNotes: ['Floral', 'Fruity', 'Bright Acidity', 'Clean Finish'],
+    altitude: '1200-1500 mdpl',
+    process: 'Giling Basah (Semi-Washed)',
   },
   {
     id: '2',
@@ -17,6 +20,9 @@ let items: CoffeeItem[] = [
     origin: 'Lampung, Indonesia',
     image: PlaceHolderImages.find(img => img.id === 'coffee-beans-2')?.imageUrl || '',
     category: 'coffee-beans',
+    tastingNotes: ['Dark Chocolate', 'Earthy', 'Bold', 'Low Acidity'],
+    altitude: '400-800 mdpl',
+    process: 'Natural',
   },
   {
     id: '3',
@@ -36,11 +42,25 @@ let items: CoffeeItem[] = [
   },
   {
     id: '5',
-    name: 'Panduan French Press Klasik',
-    description: 'Pelajari teknik penyeduhan imersi untuk mendapatkan secangkir kopi yang kaya rasa dan bertubuh penuh.',
+    name: 'Panduan V60',
+    description: 'Pelajari teknik penyeduhan pour-over untuk mendapatkan secangkir kopi yang bersih dan kaya rasa.',
     origin: 'Resep',
     image: PlaceHolderImages.find(img => img.id === 'recipe-1')?.imageUrl || '',
     category: 'brewing-recipes',
+    tastingNotes: ['Floral', 'Fruity', 'Bright Acidity', 'Clean Finish'],
+    tools: ['V60 Dripper', 'Paper Filter', 'Server', 'Grinder', 'Scale', 'Kettle'],
+    coffeeDose: '15 gram',
+    waterRatio: '1:15 (225g air)',
+    waterTemp: '92°C - 96°C',
+    brewingSteps: [
+        'Giling biji kopi dengan tingkat kehalusan medium-fine.',
+        'Letakkan filter di V60, basahi dengan air panas, lalu buang airnya.',
+        'Masukkan bubuk kopi ke dalam V60, ratakan permukaannya.',
+        'Mulai timer, tuang 30g air untuk blooming selama 30-45 detik.',
+        'Tuang air secara perlahan dengan gerakan melingkar hingga mencapai 225g.',
+        'Biarkan semua air menetes. Total waktu seduh idealnya 2:30 - 3:00 menit.',
+        'Sajikan dan nikmati kopi Anda!',
+    ]
   },
   {
     id: '6',
