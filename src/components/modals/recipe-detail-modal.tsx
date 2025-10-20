@@ -10,7 +10,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Utensils, Coffee, Droplet, Thermometer, Leaf, X, Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 
 type RecipeDetailModalProps = {
   isOpen: boolean;
@@ -25,21 +24,92 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
   const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownloadPdf = async () => {
-    if (!contentRef.current) return;
+    if (!item) return;
     setIsDownloading(true);
+
     try {
-        const canvas = await html2canvas(contentRef.current, { 
-            scale: 2,
-            useCORS: true, 
-            backgroundColor: '#0a0a0a',
-        });
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF({
-            orientation: 'p',
-            unit: 'px',
-            format: [canvas.width, canvas.height]
-        });
-        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        const pdf = new jsPDF();
+        const pageHeight = pdf.internal.pageSize.height;
+        const pageWidth = pdf.internal.pageSize.width;
+        let y = 15;
+
+        // Title
+        pdf.setFontSize(22);
+        pdf.setFont('helvetica', 'bold');
+        const titleLines = pdf.splitTextToSize(item.name, 180);
+        pdf.text(titleLines, 15, y);
+        y += (titleLines.length * 8) + 10;
+
+        // Description
+        pdf.setFontSize(11);
+        pdf.setFont('helvetica', 'normal');
+        const descriptionLines = pdf.splitTextToSize(item.description, 180);
+        pdf.text(descriptionLines, 15, y);
+        y += (descriptionLines.length * 5) + 10;
+
+        if (y > pageHeight - 30) { pdf.addPage(); y = 15; }
+
+        // Parameters Grid
+        pdf.setFontSize(12);
+        const col1 = 15;
+        const col2 = 110;
+        
+        if (item.tools && item.tools.length > 0) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Alat:', col1, y);
+            pdf.setFont('helvetica', 'normal');
+            const tools = pdf.splitTextToSize(item.tools.join(', '), pageWidth - col1 - 45);
+            pdf.text(tools, col1 + 20, y);
+            y += (tools.length * 5) + 5;
+        }
+        if (y > pageHeight - 30) { pdf.addPage(); y = 15; }
+
+        if (item.coffeeDose) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Dosis Kopi:', col1, y);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(item.coffeeDose, col1 + 30, y);
+        }
+        if (item.waterRatio) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Rasio Air:', col2, y);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(item.waterRatio, col2 + 25, y);
+        }
+        y += 7;
+
+        if (y > pageHeight - 30) { pdf.addPage(); y = 15; }
+        
+        if (item.waterTemp) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Suhu:', col1, y);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(item.waterTemp, col1 + 30, y);
+        }
+        y += 10;
+
+        if (y > pageHeight - 30) { pdf.addPage(); y = 15; }
+
+        // Brewing Steps
+        if (item.brewingSteps && item.brewingSteps.length > 0) {
+            pdf.setFontSize(14);
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Langkah Penyeduhan', 15, y);
+            y += 8;
+
+            pdf.setFontSize(11);
+            pdf.setFont('helvetica', 'normal');
+            item.brewingSteps.forEach((step, index) => {
+                if (y > pageHeight - 20) {
+                    pdf.addPage();
+                    y = 15;
+                }
+                const stepLines = pdf.splitTextToSize(`${index + 1}. ${step}`, pageWidth - 35);
+                pdf.text(stepLines, 20, y);
+                y += (stepLines.length * 5) + 3;
+            });
+        }
+
         pdf.save(`${item.name.replace(/ /g, '_')}.pdf`);
     } catch (error) {
         console.error("Error generating PDF:", error);
@@ -58,7 +128,7 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
             <span className="sr-only">Close</span>
           </Button>
         </DialogClose>
-        <div id="pdf-content" ref={contentRef} className="flex flex-col md:flex-row bg-background w-full h-full overflow-hidden">
+        <div id="pdf-content-wrapper" className="flex flex-col md:flex-row bg-background w-full h-full overflow-hidden">
             <div className="relative w-full h-1/3 md:h-full md:w-1/2 flex-shrink-0">
             <Image
                 src={imageUrl}
@@ -72,7 +142,7 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
             </div>
             <div className="w-full flex flex-col flex-grow overflow-hidden">
             <ScrollArea className="flex-grow">
-                <div className="p-6 space-y-6">
+                <div ref={contentRef} id="pdf-content" className="p-6 space-y-6">
                  <DialogHeader className="p-0 text-left flex-row justify-between items-start">
                     <DialogTitle className="text-3xl font-bold">{item.name}</DialogTitle>
                     <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>

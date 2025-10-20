@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -10,8 +10,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Leaf, Mountain, Droplets, Download, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { useState } from 'react';
 
 type BeanDetailModalProps = {
   isOpen: boolean;
@@ -26,35 +24,92 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
   const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownloadPdf = async () => {
-    if (!contentRef.current) return;
+    if (!item) return;
     setIsDownloading(true);
 
     try {
-        const canvas = await html2canvas(contentRef.current, { 
-            scale: 2,
-            useCORS: true, 
-            backgroundColor: '#0a0a0a',
-            onclone: (document) => {
-                const content = document.getElementById('pdf-content');
-                if(content) {
-                    // Temporarily remove elements you don't want in the PDF
-                }
-            }
-        });
-        const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF();
+      const pageHeight = pdf.internal.pageSize.height;
+      let y = 15;
 
-        const pdf = new jsPDF({
-            orientation: 'p',
-            unit: 'px',
-            format: [canvas.width, canvas.height]
-        });
+      // Title
+      pdf.setFontSize(22);
+      pdf.setFont('helvetica', 'bold');
+      const titleLines = pdf.splitTextToSize(item.name, 180);
+      pdf.text(titleLines, 15, y);
+      y += (titleLines.length * 8) + 10;
+
+      // Origin
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFillColor(240, 240, 240);
+      const originWidth = pdf.getStringUnitWidth(item.origin) * 12 / pdf.internal.scaleFactor + 10;
+      pdf.roundedRect(14, y - 4, originWidth, 7, 3, 3, 'F');
+      pdf.text(item.origin, 17, y);
+      y += 12;
+
+      // Description
+      pdf.setFontSize(11);
+      const descriptionLines = pdf.splitTextToSize(item.description, 180);
+      pdf.text(descriptionLines, 15, y);
+      y += (descriptionLines.length * 5) + 10;
+
+      if (y > pageHeight - 20) {
+        pdf.addPage();
+        y = 15;
+      }
+      
+      // Details Grid
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'bold');
+      if (item.altitude) {
+        pdf.text('Ketinggian', 15, y);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(item.altitude, 60, y);
+        y += 7;
+      }
+      if (item.process) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('Proses', 15, y);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(item.process, 60, y);
+        y += 10;
+      }
+
+      if (y > pageHeight - 20) {
+        pdf.addPage();
+        y = 15;
+      }
+
+      // Tasting Notes
+      if (item.tastingNotes && item.tastingNotes.length > 0) {
+        pdf.setFontSize(12);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('Profil Rasa', 15, y);
+        y += 8;
         
-        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-        pdf.save(`${item.name.replace(/ /g, '_')}.pdf`);
+        pdf.setFontSize(10);
+        pdf.setFont('helvetica', 'normal');
+        let x = 15;
+        item.tastingNotes.forEach(note => {
+          const noteWidth = pdf.getStringUnitWidth(note) * 10 / pdf.internal.scaleFactor + 10;
+          if (x + noteWidth > pdf.internal.pageSize.width - 15) {
+            x = 15;
+            y += 8;
+          }
+          pdf.setFillColor(245, 245, 245);
+          pdf.setDrawColor(229, 229, 229);
+          pdf.roundedRect(x - 1, y - 5, noteWidth, 7, 3, 3, 'FD');
+          pdf.text(note, x + 4, y);
+          x += noteWidth + 5;
+        });
+      }
+      
+      pdf.save(`${item.name.replace(/ /g, '_')}.pdf`);
     } catch (error) {
-        console.error("Error generating PDF:", error);
+      console.error("Error generating PDF:", error);
     } finally {
-        setIsDownloading(false);
+      setIsDownloading(false);
     }
   };
 
@@ -68,7 +123,7 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
             <span className="sr-only">Close</span>
           </Button>
         </DialogClose>
-        <div id="pdf-content" ref={contentRef} className="flex flex-col md:flex-row bg-background w-full h-full overflow-hidden">
+        <div id="pdf-content-wrapper" className="flex flex-col md:flex-row bg-background w-full h-full overflow-hidden">
             <div className="relative w-full h-1/3 md:h-full md:w-1/2 flex-shrink-0">
             <Image
                 src={imageUrl}
@@ -82,7 +137,7 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
             </div>
             <div className="w-full flex flex-col flex-grow overflow-hidden">
             <ScrollArea className="flex-grow">
-                <div className="p-6 space-y-6">
+                <div ref={contentRef} id="pdf-content" className="p-6 space-y-6">
                 <DialogHeader className="p-0 text-left flex-row justify-between items-start">
                     <DialogTitle className="text-3xl font-bold">{item.name}</DialogTitle>
                      <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>
