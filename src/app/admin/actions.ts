@@ -2,8 +2,6 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
-import { login, logout } from '@/lib/auth';
 import { getItems, addItem, updateItem, deleteItem, getCreators, addCreator, updateCreator, deleteCreator } from '@/lib/data';
 import type { CoffeeItem, Creator } from '@/lib/types';
 import { categories } from '@/lib/types';
@@ -14,14 +12,6 @@ type ActionResponse = {
   items?: CoffeeItem[];
   creators?: Creator[];
 };
-
-export async function handleLogin(username: string, password: string): Promise<{success: boolean, message: string}> {
-  return await login(username, password);
-}
-
-export async function handleLogout() {
-  await logout();
-}
 
 const flavorProfileSchema = z.object({
   acidity: z.number().min(0).max(5),
