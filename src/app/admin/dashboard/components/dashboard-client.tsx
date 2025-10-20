@@ -120,18 +120,18 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
                 </TabsTrigger>
             </TabsList>
             <div className="flex gap-2">
-                <Dialog open={isItemFormOpen} onOpenChange={setIsItemFormOpen}>
+                <Dialog open={isItemFormOpen} onOpenChange={(isOpen) => { setIsItemFormOpen(isOpen); if (!isOpen) setEditingItem(null); }}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="gap-1" onClick={() => setEditingItem(null)}>
                       <PlusCircle className="h-4 w-4" />
                       Add Item
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl max-h-[90vh]">
+                  <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col">
                     <DialogHeader>
                       <DialogTitle>{editingItem ? 'Edit Item' : 'Add New Item'}</DialogTitle>
                     </DialogHeader>
-                    <ScrollArea className="pr-6 -mr-6">
+                    <ScrollArea className="flex-grow pr-6 -mr-6">
                         <ItemForm
                         item={editingItem}
                         onSuccess={handleItemFormSuccess}
@@ -140,22 +140,24 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
                     </ScrollArea>
                   </DialogContent>
                 </Dialog>
-                 <Dialog open={isCreatorFormOpen} onOpenChange={setIsCreatorFormOpen}>
+                 <Dialog open={isCreatorFormOpen} onOpenChange={(isOpen) => { setIsCreatorFormOpen(isOpen); if (!isOpen) setEditingCreator(null); }}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="gap-1" onClick={() => setEditingCreator(null)}>
                       <PlusCircle className="h-4 w-4" />
                       Add Creator
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl">
+                  <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col">
                     <DialogHeader>
                       <DialogTitle>{editingCreator ? 'Edit Creator' : 'Add New Creator'}</DialogTitle>
                     </DialogHeader>
-                    <CreatorForm
-                      creator={editingCreator}
-                      onSuccess={handleCreatorFormSuccess}
-                      onCancel={() => setIsCreatorFormOpen(false)}
-                    />
+                    <ScrollArea className="flex-grow pr-6 -mr-6">
+                      <CreatorForm
+                        creator={editingCreator}
+                        onSuccess={handleCreatorFormSuccess}
+                        onCancel={() => setIsCreatorFormOpen(false)}
+                      />
+                    </ScrollArea>
                   </DialogContent>
                 </Dialog>
             </div>
@@ -163,85 +165,87 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
 
         <TabsContent value="items">
             <Tabs defaultValue="coffee-beans">
-                <TabsList>
+                <TabsList className="overflow-x-auto h-auto whitespace-nowrap justify-start">
                 {categories.map((cat) => (
                     <TabsTrigger key={cat.id} value={cat.id}>{cat.name}</TabsTrigger>
                 ))}
                 </TabsList>
                 {categories.map((cat) => (
                 <TabsContent key={cat.id} value={cat.id}>
-                    <Table>
-                    <TableHeader>
-                        <TableRow>
-                        <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Origin</TableHead>
-                        <TableHead className="hidden md:table-cell">Description</TableHead>
-                        <TableHead>
-                            <span className="sr-only">Actions</span>
-                        </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {items.filter(item => item.category === cat.id).map((item) => (
-                        <TableRow key={item.id}>
-                            <TableCell className="hidden sm:table-cell">
-                            <Image
-                                alt={item.name}
-                                className="aspect-square rounded-md object-cover"
-                                height="64"
-                                src={item.image || placeholderImage}
-                                width="64"
-                                data-ai-hint="coffee item"
-                            />
-                            </TableCell>
-                            <TableCell className="font-medium">{item.name}</TableCell>
-                            <TableCell>{item.origin}</TableCell>
-                            <TableCell className="hidden md:table-cell line-clamp-2">{item.description}</TableCell>
-                            <TableCell>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                <Button aria-haspopup="true" size="icon" variant="ghost">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                    <span className="sr-only">Toggle menu</span>
-                                </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => {
-                                    setEditingItem(item);
-                                    setIsItemFormOpen(true);
-                                }}>
-                                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                                </DropdownMenuItem>
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                        <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
-                                        <span className="text-destructive">Delete</span>
-                                        </DropdownMenuItem>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                        This action cannot be undone. This will permanently delete the item "{item.name}".
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteItem(item.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                                        Delete
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            </TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                    </Table>
+                    <div className="overflow-x-auto">
+                        <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Origin</TableHead>
+                            <TableHead className="hidden md:table-cell">Description</TableHead>
+                            <TableHead>
+                                <span className="sr-only">Actions</span>
+                            </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {items.filter(item => item.category === cat.id).map((item) => (
+                            <TableRow key={item.id}>
+                                <TableCell className="hidden sm:table-cell">
+                                <Image
+                                    alt={item.name}
+                                    className="aspect-square rounded-md object-cover"
+                                    height="64"
+                                    src={item.image || placeholderImage}
+                                    width="64"
+                                    data-ai-hint="coffee item"
+                                />
+                                </TableCell>
+                                <TableCell className="font-medium">{item.name}</TableCell>
+                                <TableCell>{item.origin}</TableCell>
+                                <TableCell className="hidden md:table-cell line-clamp-2">{item.description}</TableCell>
+                                <TableCell>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        <span className="sr-only">Toggle menu</span>
+                                    </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => {
+                                        setEditingItem(item);
+                                        setIsItemFormOpen(true);
+                                    }}>
+                                        <Pencil className="mr-2 h-4 w-4" /> Edit
+                                    </DropdownMenuItem>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                            <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
+                                            <span className="text-destructive">Delete</span>
+                                            </DropdownMenuItem>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the item "{item.name}".
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDeleteItem(item.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                            Delete
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                        </Table>
+                    </div>
                     {items.filter(item => item.category === cat.id).length === 0 && (
                         <div className="text-center py-16 text-muted-foreground">
                             No items in this category.
@@ -253,78 +257,80 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
         </TabsContent>
 
         <TabsContent value="creators">
-             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead className="hidden md:table-cell">Description</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {creators.map((creator) => (
-                  <TableRow key={creator.id}>
-                    <TableCell className="hidden sm:table-cell">
-                      <Image
-                        alt={creator.name}
-                        className="aspect-square rounded-md object-cover"
-                        height="64"
-                        src={creator.image || placeholderImage}
-                        width="64"
-                        data-ai-hint="person"
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">{creator.name}</TableCell>
-                    <TableCell>{creator.title}</TableCell>
-                    <TableCell className="hidden md:table-cell line-clamp-2">{creator.description}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button aria-haspopup="true" size="icon" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => {
-                            setEditingCreator(creator);
-                            setIsCreatorFormOpen(true);
-                          }}>
-                            <Pencil className="mr-2 h-4 w-4" /> Edit
-                          </DropdownMenuItem>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
-                                <span className="text-destructive">Delete</span>
-                                </DropdownMenuItem>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  This action cannot be undone. This will permanently delete the creator "{creator.name}".
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDeleteCreator(creator.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+             <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Title</TableHead>
+                    <TableHead className="hidden md:table-cell">Description</TableHead>
+                    <TableHead>
+                        <span className="sr-only">Actions</span>
+                    </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {creators.map((creator) => (
+                    <TableRow key={creator.id}>
+                        <TableCell className="hidden sm:table-cell">
+                        <Image
+                            alt={creator.name}
+                            className="aspect-square rounded-md object-cover"
+                            height="64"
+                            src={creator.image || placeholderImage}
+                            width="64"
+                            data-ai-hint="person"
+                        />
+                        </TableCell>
+                        <TableCell className="font-medium">{creator.name}</TableCell>
+                        <TableCell>{creator.title}</TableCell>
+                        <TableCell className="hidden md:table-cell line-clamp-2">{creator.description}</TableCell>
+                        <TableCell>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => {
+                                setEditingCreator(creator);
+                                setIsCreatorFormOpen(true);
+                            }}>
+                                <Pencil className="mr-2 h-4 w-4" /> Edit
+                            </DropdownMenuItem>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                    <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
+                                    <span className="text-destructive">Delete</span>
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the creator "{creator.name}".
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDeleteCreator(creator.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                    Delete
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+             </div>
              {creators.length === 0 && (
                 <div className="text-center py-16 text-muted-foreground">
                     No creators found.
@@ -335,5 +341,3 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
     </>
   );
 }
-
-    
