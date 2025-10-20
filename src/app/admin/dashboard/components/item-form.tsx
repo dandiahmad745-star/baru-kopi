@@ -207,7 +207,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 pr-1">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
 
         <Accordion type="single" collapsible className="w-full">
           <AccordionItem value="json-template">
@@ -369,7 +369,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
                 <FormItem>
                   <FormLabel>Acidity: {field.value}</FormLabel>
                   <FormControl>
-                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                    <Slider defaultValue={[field.value ?? 0]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
                   </FormControl>
                 </FormItem>
               )}
@@ -381,7 +381,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
                 <FormItem>
                   <FormLabel>Sweetness: {field.value}</FormLabel>
                   <FormControl>
-                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                    <Slider defaultValue={[field.value ?? 0]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
                   </FormControl>
                 </FormItem>
               )}
@@ -393,7 +393,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
                 <FormItem>
                   <FormLabel>Body: {field.value}</FormLabel>
                   <FormControl>
-                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                    <Slider defaultValue={[field.value ?? 0]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
                   </FormControl>
                 </FormItem>
               )}
@@ -405,7 +405,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
                 <FormItem>
                   <FormLabel>Bitterness: {field.value}</FormLabel>
                   <FormControl>
-                    <Slider defaultValue={[field.value]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
+                    <Slider defaultValue={[field.value ?? 0]} min={0} max={5} step={1} onValueChange={(value) => field.onChange(value[0])} />
                   </FormControl>
                 </FormItem>
               )}

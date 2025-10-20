@@ -122,8 +122,8 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl w-[90vw] h-[90vh] flex flex-col p-0 rounded-lg">
-         <DialogClose asChild className="md:hidden">
-          <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-50 bg-black/50 hover:bg-black/75 text-white hover:text-white">
+         <DialogClose asChild>
+          <Button variant="ghost" size="icon" className="absolute top-4 right-4 z-50 bg-black/50 hover:bg-black/75 text-white hover:text-white rounded-full">
             <X className="w-5 h-5"/>
             <span className="sr-only">Close</span>
           </Button>
@@ -145,7 +145,7 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
                 <div ref={contentRef} id="pdf-content" className="p-6 space-y-6">
                  <DialogHeader className="p-0 text-left flex-row justify-between items-start">
                     <DialogTitle className="text-3xl font-bold">{item.name}</DialogTitle>
-                    <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>
+                    <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading} className='mt-1'>
                         {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
                         Unduh PDF
                     </Button>

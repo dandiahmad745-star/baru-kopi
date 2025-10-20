@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { CoffeeItem, FlavorProfile } from '@/lib/types';
+import type { CoffeeItem } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Mountain, Droplets, Download, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -118,8 +118,8 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl w-[90vw] h-[90vh] flex flex-col p-0 rounded-lg">
-         <DialogClose asChild className="md:hidden">
-          <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-50 bg-black/50 hover:bg-black/75 text-white hover:text-white">
+         <DialogClose asChild>
+          <Button variant="ghost" size="icon" className="absolute top-4 right-4 z-50 bg-black/50 hover:bg-black/75 text-white hover:text-white rounded-full">
             <X className="w-5 h-5"/>
             <span className="sr-only">Close</span>
           </Button>
@@ -137,60 +137,60 @@ export function BeanDetailModal({ isOpen, onClose, item }: BeanDetailModalProps)
             />
             </div>
             <div className="w-full flex flex-col flex-grow overflow-hidden">
-            <ScrollArea className="flex-grow">
-                <div ref={contentRef} id="pdf-content" className="p-6 space-y-6">
-                <DialogHeader className="p-0 text-left flex-row justify-between items-start">
-                    <DialogTitle className="text-3xl font-bold">{item.name}</DialogTitle>
-                     <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>
-                        {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-                        Unduh PDF
-                    </Button>
-                </DialogHeader>
+                <ScrollArea className="flex-grow">
+                    <div ref={contentRef} id="pdf-content" className="p-6 space-y-6">
+                        <DialogHeader className="p-0 text-left flex-row justify-between items-start">
+                            <DialogTitle className="text-3xl font-bold">{item.name}</DialogTitle>
+                            <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading} className='mt-1'>
+                                {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                                Unduh PDF
+                            </Button>
+                        </DialogHeader>
 
-                <div>
-                    <Badge variant="secondary" className="font-normal mb-2">{item.origin}</Badge>
-                    <p className="text-muted-foreground">{item.description}</p>
-                </div>
+                        <div>
+                            <Badge variant="secondary" className="font-normal mb-2">{item.origin}</Badge>
+                            <p className="text-muted-foreground">{item.description}</p>
+                        </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-start space-x-3">
-                    <div className="p-2 bg-secondary rounded-full"><Mountain className="w-5 h-5 text-primary" /></div>
-                    <div>
-                        <h4 className="font-semibold">Ketinggian</h4>
-                        <p className="text-sm text-muted-foreground">{item.altitude || 'N/A'}</p>
-                    </div>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                    <div className="p-2 bg-secondary rounded-full"><Droplets className="w-5 h-5 text-primary" /></div>
-                    <div>
-                        <h4 className="font-semibold">Proses</h4>
-                        <p className="text-sm text-muted-foreground">{item.process || 'N/A'}</p>
-                    </div>
-                    </div>
-                </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-secondary rounded-full"><Mountain className="w-5 h-5 text-primary" /></div>
+                            <div>
+                                <h4 className="font-semibold">Ketinggian</h4>
+                                <p className="text-sm text-muted-foreground">{item.altitude || 'N/A'}</p>
+                            </div>
+                            </div>
+                            <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-secondary rounded-full"><Droplets className="w-5 h-5 text-primary" /></div>
+                            <div>
+                                <h4 className="font-semibold">Proses</h4>
+                                <p className="text-sm text-muted-foreground">{item.process || 'N/A'}</p>
+                            </div>
+                            </div>
+                        </div>
 
-                {item.flavorProfile && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Profil Rasa</h4>
-                    <div className="w-full h-64">
-                       <FlavorProfileChart flavorProfile={item.flavorProfile} />
+                        {item.flavorProfile && (
+                        <div>
+                            <h4 className="font-semibold mb-2">Profil Rasa</h4>
+                            <div className="w-full h-64">
+                            <FlavorProfileChart flavorProfile={item.flavorProfile} />
+                            </div>
+                        </div>
+                        )}
+                        
+                        {item.tastingNotes && item.tastingNotes.length > 0 && (
+                            <div>
+                            <h4 className="font-semibold mb-2">Catatan Rasa</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {item.tastingNotes.map(note => (
+                                <Badge key={note} variant="outline">{note}</Badge>
+                                ))}
+                            </div>
+                            </div>
+                        )}
+                    
                     </div>
-                  </div>
-                )}
-                
-                {item.tastingNotes && item.tastingNotes.length > 0 && (
-                    <div>
-                    <h4 className="font-semibold mb-2">Catatan Rasa</h4>
-                    <div className="flex flex-wrap gap-2">
-                        {item.tastingNotes.map(note => (
-                        <Badge key={note} variant="outline">{note}</Badge>
-                        ))}
-                    </div>
-                    </div>
-                )}
-                
-                </div>
-            </ScrollArea>
+                </ScrollArea>
             </div>
         </div>
       </DialogContent>

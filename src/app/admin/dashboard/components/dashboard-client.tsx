@@ -34,7 +34,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { PlusCircle, MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react';
 import { ItemForm } from './item-form';
@@ -127,16 +126,18 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
                       Add Item
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col">
-                    <DialogHeader>
+                  <DialogContent className="sm:max-w-xl h-[90vh] flex flex-col p-0">
+                    <DialogHeader className='p-6 pb-0'>
                       <DialogTitle>{editingItem ? 'Edit Item' : 'Add New Item'}</DialogTitle>
                     </DialogHeader>
-                    <ScrollArea className="flex-grow pr-6 -mr-6">
-                        <ItemForm
-                        item={editingItem}
-                        onSuccess={handleItemFormSuccess}
-                        onCancel={() => setIsItemFormOpen(false)}
-                        />
+                    <ScrollArea className="flex-grow">
+                        <div className="px-6">
+                            <ItemForm
+                            item={editingItem}
+                            onSuccess={handleItemFormSuccess}
+                            onCancel={() => setIsItemFormOpen(false)}
+                            />
+                        </div>
                     </ScrollArea>
                   </DialogContent>
                 </Dialog>
@@ -147,16 +148,18 @@ export function DashboardClient({ initialItems, initialCreators }: { initialItem
                       Add Creator
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col">
-                    <DialogHeader>
+                  <DialogContent className="sm:max-w-xl h-[90vh] flex flex-col p-0">
+                    <DialogHeader className='p-6 pb-0'>
                       <DialogTitle>{editingCreator ? 'Edit Creator' : 'Add New Creator'}</DialogTitle>
                     </DialogHeader>
-                    <ScrollArea className="flex-grow pr-6 -mr-6">
-                      <CreatorForm
-                        creator={editingCreator}
-                        onSuccess={handleCreatorFormSuccess}
-                        onCancel={() => setIsCreatorFormOpen(false)}
-                      />
+                    <ScrollArea className="flex-grow">
+                        <div className="px-6">
+                            <CreatorForm
+                                creator={editingCreator}
+                                onSuccess={handleCreatorFormSuccess}
+                                onCancel={() => setIsCreatorFormOpen(false)}
+                            />
+                        </div>
                     </ScrollArea>
                   </DialogContent>
                 </Dialog>
