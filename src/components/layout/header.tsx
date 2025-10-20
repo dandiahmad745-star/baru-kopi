@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Coffee, LogIn, Menu } from 'lucide-react';
+import { Coffee, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { categories } from '@/lib/types';
-import type { User } from '@/lib/auth';
 import {
   Sheet,
   SheetContent,
@@ -14,9 +13,8 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import React from 'react';
-import { LogoutButton } from '../logout-button';
 
-export default function Header({ user }: { user: User | null }) {
+export default function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
@@ -43,18 +41,6 @@ export default function Header({ user }: { user: User | null }) {
           {navLinks}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <div className="hidden md:flex items-center space-x-2">
-            {user ? (
-              <LogoutButton />
-            ) : (
-              <Button variant="ghost" asChild>
-                <Link href="/admin">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Login
-                </Link>
-              </Button>
-            )}
-          </div>
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -83,15 +69,6 @@ export default function Header({ user }: { user: User | null }) {
                       {category.name}
                     </Link>
                   ))}
-                  <hr/>
-                   {user ? (
-                      <LogoutButton isMobile={true} />
-                    ) : (
-                      <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center text-lg font-medium text-muted-foreground hover:text-foreground">
-                        <LogIn className="mr-2 h-4 w-4" />
-                        Login Admin
-                      </Link>
-                    )}
                 </div>
               </SheetContent>
             </Sheet>
