@@ -107,7 +107,7 @@ export function RecipeDetailModal({ isOpen, onClose, item }: RecipeDetailModalPr
                 </div>
               )}
             </div>
-          </ScrollA>
+          </ScrollArea>
         </div>
       </DialogContent>
     </Dialog>
