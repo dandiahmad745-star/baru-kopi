@@ -23,9 +23,9 @@ import {
 } from '@/components/ui/select';
 import { addItemAction, updateItemAction } from '../../actions';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader2, Files, Copy, ClipboardPaste } from 'lucide-react';
-import type { CoffeeItem } from '@/lib/types';
+import type { CoffeeItem, Category } from '@/lib/types';
 import { categories } from '@/lib/types';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
@@ -60,22 +60,40 @@ const formSchema = z.object({
   brewingSteps: z.array(z.string()).optional(),
 });
 
-const jsonTemplate = {
-  name: "Nama Kopi (Contoh)",
-  description: "Deskripsi singkat tentang kopi ini, minimal 10 karakter.",
-  origin: "Asal Kopi (misal: Aceh)",
-  image: "https://url-gambar-anda.com/gambar.jpg",
-  category: "coffee-beans",
-  tastingNotes: ["Fruity", "Floral"],
-  altitude: "1200-1500 mdpl",
-  process: "Natural",
-  flavorProfile: { acidity: 4, sweetness: 3, body: 3, bitterness: 2 },
-  tools: ["V60 Dripper", "Grinder"],
-  coffeeDose: "15 gram",
-  waterRatio: "1:15",
-  waterTemp: "92°C",
-  brewingSteps: ["Langkah 1:...", "Langkah 2:..."]
+const generateJsonTemplate = (category: Category) => {
+    const baseTemplate = {
+        name: "Nama Item",
+        description: "Deskripsi item minimal 10 karakter.",
+        origin: "Asal / Tipe Item",
+        image: "https://url-gambar.com/gambar.jpg",
+        category: category,
+    };
+
+    if (category === 'coffee-beans') {
+        return {
+            ...baseTemplate,
+            tastingNotes: ["Fruity", "Floral"],
+            altitude: "1200-1500 mdpl",
+            process: "Natural",
+            flavorProfile: { acidity: 4, sweetness: 3, body: 3, bitterness: 2 },
+        };
+    }
+
+    if (category === 'brewing-recipes' || category === 'barista-learning') {
+        return {
+            ...baseTemplate,
+            tastingNotes: ["Sweet", "Balanced"],
+            tools: ["V60 Dripper", "Grinder"],
+            coffeeDose: "15 gram",
+            waterRatio: "1:15",
+            waterTemp: "92°C",
+            brewingSteps: ["Langkah 1:...", "Langkah 2:...", "Langkah 3:..."]
+        };
+    }
+    
+    return baseTemplate;
 };
+
 
 type ItemFormProps = {
   item: CoffeeItem | null;
@@ -109,6 +127,11 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
   });
 
   const watchCategory = form.watch('category');
+  const [jsonTemplate, setJsonTemplate] = useState(generateJsonTemplate(form.getValues('category')));
+
+  useEffect(() => {
+    setJsonTemplate(generateJsonTemplate(watchCategory));
+  }, [watchCategory]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -123,14 +146,14 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
       delete payload.altitude;
       delete payload.process;
     }
-     if (payload.category !== 'brewing-recipes') {
+     if (payload.category !== 'brewing-recipes' && payload.category !== 'barista-learning') {
       delete payload.tools;
       delete payload.coffeeDose;
       delete payload.waterRatio;
       delete payload.waterTemp;
       delete payload.brewingSteps;
     }
-     if (payload.category !== 'coffee-beans' && payload.category !== 'brewing-recipes') {
+     if (payload.category !== 'coffee-beans' && payload.category !== 'brewing-recipes' && payload.category !== 'barista-learning') {
         delete payload.tastingNotes;
      }
 
@@ -235,7 +258,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
               <Button type="button" variant="secondary" size="sm" onClick={handleApplyJson}>Terapkan JSON</Button>
                <div>
                  <div className="flex justify-between items-center mb-2">
-                    <p className="text-xs text-muted-foreground">Salin dan modifikasi format JSON di bawah ini:</p>
+                    <p className="text-xs text-muted-foreground">Format JSON untuk kategori <span className="font-semibold text-foreground">{categories.find(c => c.id === watchCategory)?.name}</span>:</p>
                     <Button type="button" variant="ghost" size="sm" onClick={handleCopyTemplate} className="gap-2">
                         <Copy className="h-4 w-4" />
                         Salin
@@ -316,7 +339,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
           )}
         />
 
-        {(watchCategory === 'coffee-beans' || watchCategory === 'brewing-recipes') && (
+        {(watchCategory === 'coffee-beans' || watchCategory === 'brewing-recipes' || watchCategory === 'barista-learning') && (
             <FormField
                 control={form.control}
                 name="tastingNotes"
@@ -414,7 +437,7 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
           </div>
         )}
 
-        {watchCategory === 'brewing-recipes' && (
+        {(watchCategory === 'brewing-recipes' || watchCategory === 'barista-learning') && (
           <div className="space-y-6 pt-4">
             <Separator />
             <h4 className="text-md font-semibold leading-none">Brewing Recipe Details</h4>
@@ -498,3 +521,5 @@ export function ItemForm({ item, onSuccess, onCancel }: ItemFormProps) {
     </Form>
   );
 }
+
+    
