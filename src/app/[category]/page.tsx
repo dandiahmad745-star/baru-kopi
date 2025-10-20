@@ -7,19 +7,19 @@ import ItemCard from '@/components/item-card';
 import { RecipeDetailModal } from '@/components/recipe-detail-modal';
 import { notFound } from 'next/navigation';
 
-export default function CategoryPage({ params }: { params: { category: string } }) {
+function CategoryClientPage({ category }: { category: string }) {
   const [items, setItems] = useState<CoffeeItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<CoffeeItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const categoryInfo = categories.find(c => c.id === params.category);
+  const categoryInfo = categories.find(c => c.id === category);
 
   useEffect(() => {
     if (categoryInfo) {
       getItems(categoryInfo.id).then(setItems);
     }
   }, [categoryInfo]);
-  
+
   if (!categoryInfo) {
     notFound();
   }
@@ -33,7 +33,7 @@ export default function CategoryPage({ params }: { params: { category: string } 
     setIsModalOpen(false);
     setSelectedItem(null);
   };
-  
+
   return (
     <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
@@ -62,4 +62,8 @@ export default function CategoryPage({ params }: { params: { category: string } 
       )}
     </div>
   );
+}
+
+export default function CategoryPage({ params }: { params: { category: string } }) {
+  return <CategoryClientPage category={params.category} />;
 }
